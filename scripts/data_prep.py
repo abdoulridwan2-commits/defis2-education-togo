@@ -46,3 +46,21 @@ df6 = df6[df6["type_etablissement"] != "Total"]
 df6 = df6[df6["ville"] != "TOTAL"]
 print(df6)
 df6.to_csv("data/processed/repartition_etablissements.csv", index=False)
+
+df7 = pd.read_csv("data/raw/formations_techniques.csv")
+
+coords = df7["geometry"].str.extract(r"POINT \(([-\d\.]+) ([-\d\.]+)\)")
+df7["longitude"] = pd.to_numeric(coords[0], errors="coerce")
+df7["latitude"] = pd.to_numeric(coords[1], errors="coerce")
+
+df7 = df7.rename(columns={
+    "region_nom_bdd": "region",
+    "prefecture_nom_bdd": "prefecture",
+    "etab_nom": "nom_etablissement",
+    "etablissement_categorie": "niveau_forme",
+})
+
+df7 = df7[["nom_etablissement", "region", "prefecture", "niveau_forme", "latitude", "longitude"]]
+print(df7.head(10))
+print("Géolocalisés :", df7["latitude"].notna().sum(), "/", len(df7))
+df7.to_csv("data/processed/formations_techniques.csv", index=False)
